@@ -2505,7 +2505,7 @@ footer.app-footer {
   min-width: 40px;
   width: 100%;
   cursor: text;
-  font-family: inherit;
+  font-family: Helvetica, Arial, sans-serif; /* same font as the exported PDF */
   display: block;
 }
 
@@ -2532,6 +2532,10 @@ footer.app-footer {
 .resize-handle.se { bottom: -5px; right: -5px;  cursor: se-resize; }
 
 .overlay-delete {
+  /* out of flow, so it doesn't push the overlay off its anchor point */
+  position: absolute;
+  top: 0;
+  left: 100%;
   width: 15px;
   height: 15px;
   padding: 0;

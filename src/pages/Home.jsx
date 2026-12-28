@@ -8,6 +8,10 @@ pdfjsLib.GlobalWorkerOptions.workerSrc = `${import.meta.env.BASE_URL}pdf.worker.
 const CANVAS_MAX_W = 1600
 const CANVAS_MAX_H = 2000
 
+// Where text sits inside a text overlay, so the export matches the screen
+const TEXT_INSET_X = 5 // left border + padding of .overlay-content, in px
+const TEXT_BASELINE = 0.35 // baseline below the vertical centre, as a fraction of font size
+
 const USER_NAME = 'Jenifer Tabita Ciuciu-Kiss';
 const USER_INTRO = 'AI-driven and data-passionate';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/jenifer-tabita-ciuciu-kiss/';
@@ -41,6 +45,7 @@ function Home() {
 
   // ── File upload ─────────────────────────────────────────────────────────────
   const handleFiles = async (ev) => {
+    setError('')
     const arr = Array.from(ev.target.files || [])
     for (const f of arr) {
       try {
@@ -82,6 +87,7 @@ function Home() {
   // ── PDF rendering ───────────────────────────────────────────────────────────
   useEffect(() => {
     let cancelled = false
+    let renderTask = null
 
     const renderPage = async (pageObj) => {
       const { id: pageId, fileId, pageIndex, rotate } = pageObj
@@ -95,13 +101,15 @@ function Home() {
       if (!fileObj) return
 
       try {
-        let pdfDoc = pdfDocCacheRef.current[fileId]
-        if (!pdfDoc) {
-          const data = new Uint8Array(fileObj.previewBuffer)
-          pdfDoc = await pdfjsLib.getDocument({ data }).promise
-          if (cancelled) return
-          pdfDocCacheRef.current[fileId] = pdfDoc
+        // Cache the promise, not the document, so a file is only ever loaded once
+        // even if this effect is re-run while it is loading. pdf.js takes ownership
+        // of the buffer it is given, so hand it a copy.
+        if (!pdfDocCacheRef.current[fileId]) {
+          const data = new Uint8Array(fileObj.previewBuffer.slice(0))
+          pdfDocCacheRef.current[fileId] = pdfjsLib.getDocument({ data }).promise
         }
+        const pdfDoc = await pdfDocCacheRef.current[fileId]
+        if (cancelled) return
 
         const page = await pdfDoc.getPage(pageIndex + 1)
         if (cancelled) return
@@ -144,14 +152,15 @@ function Home() {
         ctx.fillStyle = 'white'
         ctx.fillRect(0, 0, viewport.width, viewport.height)
 
-        await page.render({ canvasContext: ctx, viewport }).promise
+        renderTask = page.render({ canvasContext: ctx, viewport })
+        await renderTask.promise
 
         if (!cancelled) {
           viewportsRef.current[pageId] = viewport
           renderKeyRef.current[pageId] = key
         }
       } catch (err) {
-        console.error('Render error:', err)
+        if (err.name !== 'RenderingCancelledException') console.error('Render error:', err)
       }
     }
 
@@ -167,7 +176,11 @@ function Home() {
     }
 
     renderAll()
-    return () => { cancelled = true }
+    return () => {
+      cancelled = true
+      // frees the canvas so the next run can draw on it
+      renderTask?.cancel()
+    }
   }, [files, pages])
 
   // ── Page operations ─────────────────────────────────────────────────────────
@@ -348,7 +361,8 @@ function Home() {
     if (!tool) return
     if (e.target.closest('.overlay-item')) return
     const wrapper = wrapperRefs.current[pageId]
-    if (!wrapper) return
+    // overlays are positioned relative to the rendered page, so wait for it
+    if (!wrapper || !viewportsRef.current[pageId]) return
     const rect = wrapper.getBoundingClientRect()
     const x = e.clientX - rect.left
     const y = e.clientY - rect.top
@@ -396,61 +410,53 @@ function Home() {
         newPdf.addPage(copied)
         const pdfPage = newPdf.getPages()[newPdf.getPageCount() - 1]
 
-        let pageRotation = 0;
-        if (p.rotate) {
-          const existing = pdfPage.getRotation().angle;
-          pageRotation = (existing + p.rotate) % 360;
-          pdfPage.setRotation(degrees(pageRotation));
-        }
+        const pageRotation = (pdfPage.getRotation().angle + p.rotate) % 360
+        pdfPage.setRotation(degrees(pageRotation))
 
-        const pageOvs = overlays[p.id] || [];
-        if (pageOvs.length === 0) continue;
+        const pageOvs = overlays[p.id] || []
+        if (pageOvs.length === 0) continue
 
-        const viewport = viewportsRef.current[p.id];
-        const pageW = pdfPage.getWidth();
-        const pageH = pdfPage.getHeight();
-        const canvasEl = canvasRefs.current[p.id];
+        const viewport = viewportsRef.current[p.id]
+        if (!viewport) throw new Error(`page ${p.pageIndex + 1} of ${fileObj.file.name} is still loading, please try again`)
 
         for (const ov of pageOvs) {
-          let pdfX, pdfY;
-          if (viewport && typeof viewport.convertToPdfPoint === 'function') {
-            ;[pdfX, pdfY] = viewport.convertToPdfPoint(ov.x, ov.y);
-          } else if (canvasEl) {
-            const cw = canvasEl.clientWidth || canvasEl.width;
-            const ch = canvasEl.clientHeight || canvasEl.height;
-            pdfX = (ov.x / cw) * pageW;
-            pdfY = pageH - (ov.y / ch) * pageH;
-          } else {
-            pdfX = 50; pdfY = 50;
-          }
+          // Overlays are stored in on-screen pixels. Convert a point given relative
+          // to the overlay's anchor (before the overlay's own rotation) to PDF space.
+          const ovRotate = ov.rotate || 0
+          const rad = (ovRotate * Math.PI) / 180
+          const toPdf = (dx, dy) => viewport.convertToPdfPoint(
+            ov.x + dx * Math.cos(rad) - dy * Math.sin(rad),
+            ov.y + dx * Math.sin(rad) + dy * Math.cos(rad),
+          )
+          // Screen rotation is clockwise, PDF rotation is counter-clockwise
+          const rotate = degrees((pageRotation - ovRotate + 360) % 360)
 
-          // Combine overlay rotation with page rotation (invert page rotation direction)
-          const totalRotate = ((ov.rotate || 0) - pageRotation + 360) % 360;
-
-          if (ov.type === 'signature' && typeof ov.signatureIdx === 'number' && embeddedSigs[ov.signatureIdx]) {
-            const scale = typeof ov.sigScale === 'number' ? ov.sigScale : sigScale;
-            const sigW = pageW * scale;
-            const sigH = sigW * (embeddedSigs[ov.signatureIdx].height / embeddedSigs[ov.signatureIdx].width);
-            pdfPage.drawImage(embeddedSigs[ov.signatureIdx], {
-              x: pdfX,
-              y: pdfY,
-              width: sigW,
-              height: sigH,
+          if (ov.type === 'signature' && embeddedSigs[ov.signatureIdx]) {
+            // Anchor is the centre of the image; pdf-lib wants its bottom-left corner
+            const img = embeddedSigs[ov.signatureIdx]
+            const w = ov.w
+            const h = w * (img.height / img.width)
+            const [x, y] = toPdf(-w / 2, h / 2)
+            pdfPage.drawImage(img, {
+              x,
+              y,
+              width: w / viewport.scale,
+              height: h / viewport.scale,
               opacity: 0.9,
-              rotate: totalRotate ? degrees(totalRotate) : undefined,
-              origin: { x: sigW / 2, y: sigH / 2 },
-            });
+              rotate,
+            })
           } else if (ov.type === 'text' && ov.text) {
-            const fontSize = ov.fontSize || 12;
+            // Anchor is the middle of the left edge; pdf-lib wants the baseline start
+            const fontSize = ov.fontSize || textSize
+            const [x, y] = toPdf(TEXT_INSET_X, fontSize * TEXT_BASELINE)
             pdfPage.drawText(ov.text, {
-              x: pdfX,
-              y: pdfY,
-              size: fontSize,
+              x,
+              y,
+              size: fontSize / viewport.scale,
               font,
               color: rgb(0, 0, 0),
-              rotate: totalRotate ? degrees(totalRotate) : undefined,
-              origin: { x: 0, y: fontSize / 2 },
-            });
+              rotate,
+            })
           }
         }
       }
@@ -620,7 +626,11 @@ function Home() {
                           }}
                           onMouseDown={(e) => startOverlayDrag(e, p.id, ov.id)}
                         >
-                          <div className="overlay-content" style={{ width: overlayW, transform: ov.rotate ? `rotate(${ov.rotate}deg)` : undefined }}>
+                          <div className="overlay-content" style={{
+                            width: overlayW,
+                            transform: ov.rotate ? `rotate(${ov.rotate}deg)` : undefined,
+                            transformOrigin: ov.type === 'signature' ? 'center' : 'left center',
+                          }}>
                             {ov.type === 'signature' ? (
                               signatures[ov.signatureIdx] && (
                                 <img
