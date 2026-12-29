@@ -1,0 +1,23 @@
+:root { color-scheme: light; }
+.guide-wrap { max-width: 1120px; padding: 42px 24px 64px; margin: 0 auto; color: #112c32; font-family: system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; line-height: 1.65; }
+.guide-wrap h1, .guide-wrap h2, .guide-wrap h3 { line-height: 1.2; letter-spacing: -.035em; margin-bottom: 12px; }
+.guide-wrap h1 { font-size: clamp(32px,5vw,54px); max-width: 900px; }
+.guide-wrap h2 { font-size: clamp(23px,3.5vw,32px); margin-top: 32px; }
+.guide-wrap h3 { font-size: 18px; }
+.guide-wrap p { margin: 12px 0; color: #465e62; font-size: 16px; }
+.guide-wrap a { color: #075e55; text-underline-offset: 3px; font-weight: 650; }
+.guide-wrap a:focus-visible { outline: 3px solid #91cfc2; outline-offset: 3px; }
+.guide-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 16px; margin: 20px 0 36px; }
+.guide-card { border: 1px solid #dce5e4; border-radius: 14px; padding: 20px; background: white; }
+.guide-card h3 { margin: 0 0 7px; }
+.guide-card p { font-size: 14px; margin: 0; }
+.guide-wrap details { border-bottom: 1px solid #dce5e4; padding: 14px 0; }
+.guide-wrap summary { font-weight: 700; cursor: pointer; }
+.guide-wrap ol { padding-left: 24px; }
+.guide-wrap li { padding: 3px 0; color: #465e62; }
+.guide-brand { display: flex; gap: 12px; align-items: center; margin-bottom: 36px; font-size: 22px; color: #112c32 !important; text-decoration: none; letter-spacing: -.65px; }
+.guide-brand img { border-radius: 10px; }
+.guide-cta { display: inline-block; background: #087b70; color: white !important; border-radius: 10px; padding: 12px 20px; text-decoration: none; margin: 12px 0 20px; }
+.guide-nav { display: flex; flex-wrap: wrap; gap: 12px 20px; border-top: 1px solid #dce5e4; padding-top: 22px; margin-top: 40px; font-size: 14px; }
+.guide-note { border-left: 3px solid #087b70; background: #eaf5f1; padding: 16px 18px; border-radius: 0 10px 10px 0; }
+@media (max-width: 600px) { .guide-wrap { padding: 24px 16px 40px; } }

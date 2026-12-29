@@ -1,30 +1,14 @@
-# Setup Guide (Frontend Only)
+# Setup
 
-This project is now frontend-only by default. All PDF processing is done in the browser—no backend or Docker required.
+Requirements: Node.js 20.19+ or 22.12+, npm, and a modern browser.
 
-## To run locally:
+```sh
+git clone https://github.com/kuefmz/process_pdfs.git
+cd process_pdfs
+npm ci
+npm run dev
+```
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+Visit the Vite URL, normally http://localhost:5173/process_pdfs/. To validate changes, run `npm test` and `npm run build`.
 
-2. **Run in development mode:**
-   ```bash
-   npm run dev
-   # Open http://localhost:5173
-   ```
-
-3. **Build for production:**
-   ```bash
-   npm run build
-   # Output in dist/
-   ```
-
-4. **Deploy to GitHub Pages:**
-   - See [DEPLOYMENT.md](./DEPLOYMENT.md)
-
----
-
-## (Optional) Backend
-The backend (Python/Flask) is included for future/advanced use, but is not required for normal usage or deployment.
+The project is frontend-only; no server-side PDF processor or API keys are required.

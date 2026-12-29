@@ -1,16 +1,2 @@
-.app {
-  min-height: 100vh;
-  background-color: #f5f5f5;
-}
-
-.container {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 2rem;
-}
-
-@media (max-width: 768px) {
-  .container {
-    padding: 1rem;
-  }
-}
+.app { min-height: 0; }
+.container { width: 100%; margin: 0 auto; }

@@ -1,35 +1,36 @@
-# PDF Processor
+# Pagefold PDF
 
-A simple, privacy-focused PDF processing web application. All PDF processing is done client-side in your browser—no files are uploaded or stored.
+**A free, privacy-first PDF editor that works entirely in your browser.**
+
+[![Build and deploy](https://github.com/kuefmz/process_pdfs/actions/workflows/deploy-frontend.yml/badge.svg)](https://github.com/kuefmz/process_pdfs/actions/workflows/deploy-frontend.yml)
+
+[Open Pagefold PDF](https://kuefmz.github.io/process_pdfs/) · [Report a bug](https://github.com/kuefmz/process_pdfs/issues) · [Buy me a coffee](https://buymeacoffee.com/jenifertabitaciuciukiss)
+
+![Pagefold PDF](public/social-card.png)
 
 ## Features
 
-- **Merge PDFs**: Combine multiple PDF files into one
-- **Split PDFs**: Extract specific pages from a PDF
-- **Rotate Pages**: Rotate PDF pages (90°, 180°, 270°)
-- **Add Signature**: Sign your PDF documents (draw, type, or upload PNG/JPG)
+- [Merge PDFs](https://kuefmz.github.io/process_pdfs/merge-pdf/): combine documents and reorder pages.
+- [Split PDFs](https://kuefmz.github.io/process_pdfs/split-pdf/): retain selected pages and export a new PDF.
+- [Rotate PDF pages](https://kuefmz.github.io/process_pdfs/rotate-pdf/): rotate individual pages in either direction.
+- [Place a signature](https://kuefmz.github.io/process_pdfs/sign-pdf/): use a PNG or JPEG image, then move and resize it on the document.
+- [Add text](https://kuefmz.github.io/process_pdfs/add-text-to-pdf/): add short notes and labels.
 
-## Privacy
+No account or PDF processing server; documents and signature images are processed locally. A visual signature is not a certificate-based digital signature.
 
-Your PDF files are processed entirely in your browser. No files are uploaded or stored on any server.
+## Development
 
-## Project Structure
-
-```
-process_pdfs/
-├── src/                # React app source code
-├── public/             # Static assets
-├── index.html          # App entry point
-├── package.json        # Project config
-├── vite.config.js      # Vite config
-├── ...                # Other config/docs
+```sh
+npm ci
+npm test
+npm run dev
+npm run build
 ```
 
-## Deployment
+The app uses React, Vite, PDF.js (preview) and pdf-lib (export). A PDF.js worker from the installed version is included by Vite. Annotation anchors are normalised to the visible rotated/cropped page; lengths are relative to its shorter side. See `src/lib/placement.js` and the regression tests for the export mapping.
 
-- The default deployment is static (frontend-only) and works on GitHub Pages or any static host.
-- The backend (Flask) is included for future/advanced use, but is not required or used for the default deployment.
+`npm run seo` generates static guides and the sitemap; it also runs before each production build. Edit `scripts/generate-seo.mjs` for guide content. The app is deployed automatically from `main` via GitHub Actions.
 
-## Getting Started
+The public URL is unchanged: https://kuefmz.github.io/process_pdfs/
 
-See [SETUP.md](./SETUP.md) and [DEVELOPMENT.md](./DEVELOPMENT.md) for setup and run instructions.
+Created by Jenifer Tabita Ciuciu-Kiss.
