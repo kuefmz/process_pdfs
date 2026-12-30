@@ -9,10 +9,10 @@ export default defineConfig({
   plugins: [
     react(),
     {
-      name: 'pagefold-site-url',
+      name: 'site-url',
       transformIndexHtml: {
         order: 'pre',
-        handler: html => html.replaceAll('%PAGEFOLD_SITE_URL%', SITE_URL),
+        handler: html => html.replaceAll('%SITE_URL%', SITE_URL),
       },
     },
   ],
@@ -20,6 +20,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve('index.html'),
+        privacy: resolve('privacy/index.html'),
         ...Object.fromEntries(topics.map(({slug}) => [slug, resolve(slug, 'index.html')])),
       },
     },

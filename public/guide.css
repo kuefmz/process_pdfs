@@ -24,3 +24,5 @@
 
 .guide-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #556970; margin: 0 0 18px; }
 .guide-wrap h2 + .guide-nav { margin-top: 12px; padding-top: 0; border-top: 0; }
+.guide-wrap ul { padding-left: 24px; }
+button.guide-cta { border: 0; font-size: 15px; font-weight: 650; cursor: pointer; }

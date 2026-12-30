@@ -1,7 +1,8 @@
 // Generate crawlable, functional PDF editor landing pages and sitemap.
 // No network, accounts or build-time credentials are needed.
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { SITE_URL as base, SUPPORT_URL as support } from '../site.config.mjs'
+import { SITE_URL as base, SITE_NAME as brand, SUPPORT_URL as support, REPO_URL as repo } from '../site.config.mjs'
+import { privacyPage } from './privacy-page.mjs'
 import { topics } from './seo-topics.mjs'
 
 const escape = text => text.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')
@@ -11,16 +12,16 @@ const schema = item => JSON.stringify({
   '@graph': [
     {
       '@type':'WebPage', '@id':base+item.slug+'/#webpage', url:base+item.slug+'/',
-      name:item.title+' | Pagefold PDF', description:item.description,
+      name:item.title+' | '+brand, description:item.description,
       isPartOf:{'@id':base+'#website'}, mainEntity:{'@id':base+'#app'},
       breadcrumb:{'@id':base+item.slug+'/#breadcrumbs'},
       inLanguage:'en',
     },
     {
-      '@type':'WebSite', '@id':base+'#website', url:base, name:'Pagefold PDF', inLanguage:'en',
+      '@type':'WebSite', '@id':base+'#website', url:base, name:brand, inLanguage:'en',
     },
     {
-      '@type':'WebApplication', '@id':base+'#app', url:base, name:'Pagefold PDF',
+      '@type':'WebApplication', '@id':base+'#app', url:base, name:brand,
       applicationCategory:'UtilitiesApplication', operatingSystem:'Any modern web browser',
       browserRequirements:'Requires JavaScript', isAccessibleForFree:true,
       description:'Free browser-based PDF editor for merging, splitting, reordering, deleting, rotating and signing PDF pages, and adding text.',
@@ -29,7 +30,7 @@ const schema = item => JSON.stringify({
     },
     {
       '@type':'BreadcrumbList','@id':base+item.slug+'/#breadcrumbs',itemListElement:[
-        {'@type':'ListItem',position:1,name:'Pagefold PDF',item:base},
+        {'@type':'ListItem',position:1,name:brand,item:base},
         {'@type':'ListItem',position:2,name:item.name,item:base+item.slug+'/'},
       ],
     },
@@ -38,7 +39,7 @@ const schema = item => JSON.stringify({
 
 for (const item of topics) {
   const url = base + item.slug + '/'
-  const title = item.title + ' | Pagefold PDF'
+  const title = item.title + ' | '+brand
   const page = `<!doctype html>
 <html lang="en">
 <head>
@@ -48,7 +49,7 @@ for (const item of topics) {
 <meta name="robots" content="index, follow, max-image-preview:large"><meta name="theme-color" content="#087b70">
 <link rel="canonical" href="${url}"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/brand.png"><link rel="stylesheet" href="/guide.css">
 <link rel="sitemap" type="application/xml" href="${base}sitemap.xml">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Pagefold PDF"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(item.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${base}social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Pagefold PDF: free private PDF workspace">
+<meta property="og:type" content="website"><meta property="og:site_name" content="${brand}"><meta property="og:title" content="${escape(title)}"><meta property="og:description" content="${escape(item.description)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${base}social-card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${brand}: free private PDF workspace">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${escape(title)}"><meta name="twitter:description" content="${escape(item.description)}"><meta name="twitter:image" content="${base}social-card.png">
 <script type="application/ld+json">${schema(item)}</script>
 </head>
@@ -64,7 +65,7 @@ for (const item of topics) {
 <h2>Practical tips</h2>${item.tips.map(s=>`<p>${escape(s)}</p>`).join('')}
 <h2>Frequently asked questions</h2>${item.faq.map(([q,a])=>`<details><summary>${escape(q)}</summary><p>${escape(a)}</p></details>`).join('')}
 <h2>Other free PDF tools</h2>
-<nav class="guide-nav" aria-label="Other PDF tools"><a href="../">PDF editor</a>${nav(item.slug)}<a href="https://github.com/kuefmz/process_pdfs">Source code</a><a href="${support}" rel="noopener noreferrer">Buy me a coffee</a></nav>
+<nav class="guide-nav" aria-label="Other PDF tools"><a href="../">PDF editor</a>${nav(item.slug)}<a href="${repo}">Source code</a><a href="${support}" rel="noopener noreferrer">Buy me a coffee</a><a href="../privacy/">Privacy policy</a></nav>
 </section>
 <script type="module" src="/src/main.jsx"></script>
 </body>
@@ -72,5 +73,9 @@ for (const item of topics) {
   mkdirSync(item.slug, {recursive: true})
   writeFileSync(item.slug+'/index.html', page)
 }
-writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[base,...topics.map(t=>base+t.slug+'/')].map(url=>`  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`)
+writeFileSync('public/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[base,...topics.map(t=>base+t.slug+'/'),base+'privacy/'].map(url=>`  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`)
 writeFileSync('public/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${base}sitemap.xml\n`)
+mkdirSync('privacy', {recursive: true})
+writeFileSync('privacy/index.html', privacyPage)
+// GitHub Pages reads the custom domain from this file on every deployment.
+writeFileSync('public/CNAME', new URL(base).hostname+'\n')

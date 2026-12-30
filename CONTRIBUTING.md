@@ -1,4 +1,4 @@
-# Contributing to PDF Processor
+# Contributing to PDFbyMe
 
 Thanks for your interest in contributing! Here are some guidelines:
 

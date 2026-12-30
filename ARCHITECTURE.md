@@ -1,6 +1,6 @@
-# Pagefold PDF architecture
+# PDFbyMe architecture
 
-Pagefold is a static React/Vite application. It does not use a backend, an upload API, a database or a remote PDF service. The editor operates on files explicitly selected by the user.
+PDFbyMe is a static React/Vite application. It does not use a backend, an upload API, a database or a remote PDF service. The editor operates on files explicitly selected by the user.
 
 ## Preview and export
 
@@ -17,6 +17,11 @@ Pagefold is a static React/Vite application. It does not use a backend, an uploa
 - `scripts/generate-seo.mjs` creates seven task-specific HTML pages with static instructions, unique metadata, the full functional editor, and sitemap.xml. Vite builds each route as an independent HTML entry sharing the same JavaScript and CSS bundles. `site.config.mjs` centralizes the canonical URL and base path; `scripts/verify-seo.mjs` validates the built SEO outputs.
 - Local logo and social preview images are served by GitHub Pages. PDF-processing engines load on demand.
 - Support links point to the creator's Buy Me a Coffee profile and do not load third-party scripts.
+
+## Analytics and consent
+
+- `src/lib/consent.js` stores the visitor's choice. `src/lib/analytics.js` loads Google Tag Manager only after opt-in, and accepts only listed events with listed values, so free text cannot be sent. See [ANALYTICS.md](ANALYTICS.md).
+- `scripts/privacy-page.mjs` generates `/privacy/`, which reuses the app entry for its cookie controls.
 
 ## Regression coverage
 

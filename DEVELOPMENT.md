@@ -10,7 +10,7 @@ npm run build
 npm run preview
 ```
 
-Open the development/preview address printed by Vite, including /process_pdfs/.
+Open the development/preview address printed by Vite.
 
 ## Verify a change
 
@@ -22,5 +22,7 @@ Open the development/preview address printed by Vite, including /process_pdfs/.
 - Run `npm test` and `npm run build`. Check that the built guide URLs, sitemap and social images exist.
 
 Edit the editor in src/pages/Home.jsx and CSS in src/pages/Pages.css. Read the placement helper and its tests before changing annotation geometry. Update scripts/generate-seo.mjs to change static guide content.
+
+Analytics is off outside pdfbyme.com. To try the consent flow locally, run `VITE_ANALYTICS_TEST=1 npm run dev`; allowing analytics there sends real events to the live property.
 
 No backend or credentials are required.

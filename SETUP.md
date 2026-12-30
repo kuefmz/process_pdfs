@@ -9,6 +9,6 @@ npm ci
 npm run dev
 ```
 
-Visit the Vite URL, normally http://localhost:5173/process_pdfs/. To validate changes, run `npm test` and `npm run build`.
+Visit the Vite URL, normally http://localhost:5173/. To validate changes, run `npm test` and `npm run build`.
 
 The project is frontend-only; no server-side PDF processor or API keys are required.

@@ -1,6 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react'
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 import { clamp01, rotatePlacement, shortSideWidthFraction, pdfPlacement, signaturePlacement } from '../lib/placement.js'
+import { analytics, countRange, exportOperations } from '../lib/analytics.js'
+import { REPO_URL, SUPPORT_URL } from '../../site.config.mjs'
 import './Pages.css'
 
 // Load PDF processing libraries only when a user selects a document. The editor
@@ -17,8 +19,6 @@ const CANVAS_MAX_H = 2000
 
 const USER_NAME = 'Jenifer Tabita Ciuciu-Kiss';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/jenifer-tabita-ciuciu-kiss/';
-const GITHUB_REPO_URL = 'https://github.com/kuefmz/process_pdfs';
-const SUPPORT_URL = 'https://buymeacoffee.com/jenifertabitaciuciukiss';
 
 let _ovId = 0
 const newId = () => `ov-${Date.now()}-${++_ovId}`
@@ -44,11 +44,13 @@ function Home() {
   const sigInputRef = useRef(null)
   const pdfDocCacheRef = useRef({})
   const renderKeyRef = useRef({}) // { pageId: 'fileId-pageIndex-rotate' }
+  const previewErrorSentRef = useRef(false)
 
   // ── File upload ─────────────────────────────────────────────────────────────
   const handleFiles = async (ev) => {
     const arr = Array.from(ev.target.files || [])
     setError('')
+    let addedFiles = 0, addedPages = 0
     for (const f of arr) {
       try {
         const { PDFDocument } = await loadPDFLib()
@@ -66,9 +68,16 @@ function Home() {
             rotate: 0,
           })),
         ])
+        addedFiles += 1
+        addedPages += pageCount
       } catch (err) {
         setError(`Error loading ${f.name}: ${err.message}`)
+        analytics().trackError('import', err)
       }
+    }
+    if (addedFiles) {
+      analytics().track('pdf_files_added', { file_count: countRange(addedFiles), page_count: countRange(addedPages) })
+      if (files.length + addedFiles > 1) analytics().trackTool('merge')
     }
     ev.target.value = ''
   }
@@ -77,7 +86,11 @@ function Home() {
   const handleSignatureUpload = (ev) => {
     const f = ev.target?.files?.[0]
     if (!f) return
-    if (!/\.(png|jpe?g)$/i.test(f.name)) { setError('Choose a PNG or JPEG signature image.'); return }
+    if (!/\.(png|jpe?g)$/i.test(f.name)) {
+      setError('Choose a PNG or JPEG signature image.')
+      analytics().track('pdf_error', { error_stage: 'signature', error_type: 'invalid_image' })
+      return
+    }
     setError('')
     const reader = new FileReader()
     reader.onload = (e) => {
@@ -144,7 +157,10 @@ function Home() {
           setGeometry(prev => ({ ...prev, [pageId]: { width: vp0.width, height: vp0.height, rotate } }))
         }
       } catch (err) {
-        if (!cancelled) { console.error('Render error:', err); setError('Could not display a PDF page: ' + err.message) }
+        if (!cancelled) { console.error('Render error:', err); setError('Could not display a PDF page: ' + err.message)
+          // A damaged file can fail on every page; report it once.
+          if (!previewErrorSentRef.current) { previewErrorSentRef.current = true; analytics().trackError('preview', err) }
+        }
       }
     }
 
@@ -165,6 +181,7 @@ function Home() {
 
   // ── Page operations ─────────────────────────────────────────────────────────
   const rotatePage = (pageId, delta) => {
+    analytics().trackTool('rotate')
     setOverlays(prev => ({
       ...prev,
       [pageId]: (prev[pageId] || []).map(ov => rotatePlacement(ov, delta)),
@@ -175,12 +192,14 @@ function Home() {
   }
 
   const deletePage = (pageId) => {
+    analytics().trackTool('delete')
     setPages(prev => prev.filter(p => p.id !== pageId))
     setOverlays(prev => { const n = { ...prev }; delete n[pageId]; return n })
   }
 
   const movePage = (fromIdx, toIdx) => {
     if (toIdx < 0 || toIdx >= pages.length) return
+    if (fromIdx !== toIdx) analytics().trackTool('reorder')
     setPages(prev => {
       const arr = [...prev]
       const [item] = arr.splice(fromIdx, 1)
@@ -223,6 +242,7 @@ function Home() {
       ...prev,
       [pageId]: [...(prev[pageId] || []), { id, type, x, y, text: '', ...base }],
     }))
+    analytics().trackTool(type)
     return id
   }
 
@@ -397,9 +417,15 @@ function Home() {
       a.download = fname.endsWith('.pdf') ? fname : `${fname}.pdf`
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
+      analytics().track('pdf_exported', {
+        operations: exportOperations(files, pages, overlays),
+        file_count: countRange(new Set(pages.map(p => p.fileId)).size),
+        page_count: countRange(pages.length),
+      })
     } catch (err) {
       console.error(err)
       setError(`Export error: ${err.message}`)
+      analytics().trackError('export', err)
     } finally {
       setExporting(false)
     }
@@ -409,13 +435,13 @@ function Home() {
   return (
     <div className="workspace-container" >
       <header className="brand-header">
-        <a className="brand" href={import.meta.env.BASE_URL} aria-label="Pagefold PDF home">
+        <a className="brand" href={import.meta.env.BASE_URL} aria-label="PDFbyMe home">
           <img src={`${import.meta.env.BASE_URL}brand.png`} width="42" height="42" alt="" />
-          <span>Pagefold<span className="brand-accent"> PDF</span><small>Private PDF workspace</small></span>
+          <span>PDF<span className="brand-accent">byMe</span><small>Private PDF workspace</small></span>
         </a>
         <nav className="header-actions" aria-label="Project links">
           <a href="#pdf-guide" className="guide-link">How it works</a>
-          <a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer" className="header-link">GitHub</a>
+          <a href={REPO_URL} target="_blank" rel="noopener noreferrer" className="header-link">GitHub</a>
           <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="support-link">☕ Buy me a coffee</a>
         </nav>
       </header>
@@ -636,7 +662,7 @@ function Home() {
           </div>
         </div>
       </div>
-      <footer className="app-footer"><span>Created by <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">{USER_NAME}</a></span><a href={GITHUB_REPO_URL} target="_blank" rel="noopener noreferrer">Source code</a><a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">Support this project</a></footer>
+      <footer className="app-footer"><span>Created by <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">{USER_NAME}</a></span><a href={REPO_URL} target="_blank" rel="noopener noreferrer">Source code</a><a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer">Support this project</a><a href={`${import.meta.env.BASE_URL}privacy/`}>Privacy</a>{analytics().enabled && <button type="button" className="footer-button" data-consent-settings>Cookie settings</button>}</footer>
     </div>
   )
 }

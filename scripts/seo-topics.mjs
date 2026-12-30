@@ -5,7 +5,7 @@ export const topics = [
     description: 'Combine multiple PDF documents into one, reorder pages and download a merged PDF. Free browser-based PDF merger with no file uploads or account.',
     intro: 'Combine a set of invoices, reports, scans or attachments into one document without sending those files to a remote processing service.',
     steps: ['Choose Add PDFs in the editor above. Select two or more PDF files.', 'Review the document pages. Drag pages by their headers or use the Move Prev and Move Next buttons to change the order.', 'Remove pages you do not need and rotate sideways scans if necessary.', 'Choose an output filename and download your combined document.'],
-    tips: ['If you are combining a report with supporting documents, put the main report first and then arrange the attachments in the order they are referenced.', 'Check every page before exporting. A merged PDF accepts pages with different sizes and orientations; Pagefold does not force them into a single paper size.'],
+    tips: ['If you are combining a report with supporting documents, put the main report first and then arrange the attachments in the order they are referenced.', 'Check every page before exporting. A merged PDF accepts pages with different sizes and orientations; PDFbyMe does not force them into a single paper size.'],
     faq: [['Can I merge PDFs without uploading them to a server?', 'Yes. The editor reads the selected PDFs on your device and creates the new file locally.'], ['Can I reorder pages from different PDFs?', 'Yes. All imported pages are shown together and can be moved individually before you download.']],
   },
   {
@@ -14,14 +14,14 @@ export const topics = [
     intro: 'Extract the relevant pages of a long PDF, remove blank scans or save a smaller document containing only the pages a recipient needs.',
     steps: ['Add the PDF you want to split.', 'Inspect the page previews and remove every page you do not want in the new document.', 'Reorder the retained pages if required and choose a descriptive filename.', 'Download the new PDF. Your original file remains unchanged. To create another part, reopen the original PDF and keep a different set of pages.'],
     tips: ['For example, to save pages 3–5 of a ten-page document, remove pages 1–2 and 6–10 from the workspace, then download the remaining pages.', 'Removing pages is not a way to securely redact text or metadata inside the pages you retain. Review the resulting file before sharing it.'],
-    faq: [['Does splitting overwrite my original PDF?', 'No. Pagefold creates a separate downloadable PDF.'], ['Can I extract non-consecutive pages?', 'Yes. Keep any combination of pages, arrange them as needed, and export them together.']],
+    faq: [['Does splitting overwrite my original PDF?', 'No. PDFbyMe creates a separate downloadable PDF.'], ['Can I extract non-consecutive pages?', 'Yes. Keep any combination of pages, arrange them as needed, and export them together.']],
   },
   {
     slug: 'sign-pdf', name: 'Sign PDF', title: 'Sign PDF online for free',
     description: 'Place a handwritten signature image on a PDF, drag and resize it, and download the signed document. Free, local PDF signing with PNG or JPEG.',
     intro: 'Add an existing handwritten signature image to a form, letter or agreement. A transparent PNG provides the cleanest appearance over document text.',
     steps: ['Add the PDF and select Upload signature to choose your PNG or JPEG image.', 'Select the signature thumbnail and choose Place signature.', 'Click or tap the page at the desired position. Drag the image to adjust its position and use a corner handle to change its size.', 'Review the signature placement, choose an output filename and download the PDF.'],
-    tips: ['Pagefold uses the visible page position, image center and rotation to calculate the exported signature location, even on a rotated page.', 'A signature image is a visual annotation. It is not a certificate-based cryptographic digital signature, identity verification service or tamper-evident signing workflow.'],
+    tips: ['PDFbyMe uses the visible page position, image center and rotation to calculate the exported signature location, even on a rotated page.', 'A signature image is a visual annotation. It is not a certificate-based cryptographic digital signature, identity verification service or tamper-evident signing workflow.'],
     faq: [['Can I sign multiple pages?', 'Yes. Choose Place signature again and place a signature on each page you need.'], ['Is my signature image uploaded?', 'No. The PDF and signature image are processed locally in the browser.']],
   },
   {
@@ -37,7 +37,7 @@ export const topics = [
     description: 'Place new text on a PDF page, adjust the location and size, then download the annotated document. No account or file uploads.',
     intro: 'Fill in a reference number, date or short note by placing new text over the existing PDF page. This creates an annotation rather than rewriting the original text.',
     steps: ['Add a PDF to the editor.', 'Choose Add Text and click or tap the place where the new text should begin.', 'Type your text into the input. Drag the annotation and use a corner handle to adjust its size.', 'Review the result and choose Download PDF.'],
-    tips: ['Use short text entries for form fields, dates or labels.', 'Pagefold adds new text; it does not edit the underlying source text, run OCR, or permanently redact sensitive information. The built-in PDF font supports a limited character set.'],
+    tips: ['Use short text entries for form fields, dates or labels.', 'PDFbyMe adds new text; it does not edit the underlying source text, run OCR, or permanently redact sensitive information. The built-in PDF font supports a limited character set.'],
     faq: [['Can I edit existing words in a PDF?', 'No. This tool places new text over an existing page.'], ['Can I add text and a signature to the same page?', 'Yes. Use the annotation tools independently and download the finished document.']],
   },
   {
