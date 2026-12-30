@@ -21,3 +21,6 @@
 .guide-nav { display: flex; flex-wrap: wrap; gap: 12px 20px; border-top: 1px solid #dce5e4; padding-top: 22px; margin-top: 40px; font-size: 14px; }
 .guide-note { border-left: 3px solid #087b70; background: #eaf5f1; padding: 16px 18px; border-radius: 0 10px 10px 0; }
 @media (max-width: 600px) { .guide-wrap { padding: 24px 16px 40px; } }
+
+.guide-breadcrumb { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; color: #556970; margin: 0 0 18px; }
+.guide-wrap h2 + .guide-nav { margin-top: 12px; padding-top: 0; border-top: 0; }

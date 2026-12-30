@@ -24,6 +24,7 @@ let _ovId = 0
 const newId = () => `ov-${Date.now()}-${++_ovId}`
 
 function Home() {
+  const { pageTitle = "Free online PDF editor", pageSummary = "Merge, split, reorder, delete, rotate and sign PDFs in your browser." } = document.getElementById("root").dataset
   const [files, setFiles] = useState([])
   const [pages, setPages] = useState([]) // { id, fileId, pageIndex, rotate }
   const [signatures, setSignatures] = useState([]) // [{ file, preview }]
@@ -423,7 +424,7 @@ function Home() {
         <div className="error-message" role="alert">{error}</div>
       )}
 
-      <section className="workspace-intro"><div><h1>Free online PDF editor</h1><p>Merge, reorder, rotate and sign PDFs in your browser.</p></div><div className="privacy-pill">✓ Files stay on your device</div></section>
+      <section className="workspace-intro"><div><h1>{pageTitle}</h1><p>{pageSummary}</p></div><div className="privacy-pill">✓ Files stay on your device</div></section>
       <div className="main-content" id="editor">
         {/* Left sidebar */}
         <div className="sidebar-left">

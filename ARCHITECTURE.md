@@ -14,7 +14,7 @@ Pagefold is a static React/Vite application. It does not use a backend, an uploa
 ## SEO and branding
 
 - The root HTML includes a crawlable content section, canonical URL, social metadata and WebApplication structured data.
-- `scripts/generate-seo.mjs` creates five static, task-specific guides and sitemap.xml. The guide pages do not need the JavaScript application bundle.
+- `scripts/generate-seo.mjs` creates seven task-specific HTML pages with static instructions, unique metadata, the full functional editor, and sitemap.xml. Vite builds each route as an independent HTML entry sharing the same JavaScript and CSS bundles. `site.config.mjs` centralizes the canonical URL and base path; `scripts/verify-seo.mjs` validates the built SEO outputs.
 - Local logo and social preview images are served by GitHub Pages. PDF-processing engines load on demand.
 - Support links point to the creator's Buy Me a Coffee profile and do not load third-party scripts.
 

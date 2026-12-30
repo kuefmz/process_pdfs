@@ -10,7 +10,10 @@
     "lint": "eslint . --ext .js,.jsx --fix",
     "test": "node --test tests/*.test.mjs",
     "seo": "node scripts/generate-seo.mjs",
-    "prebuild": "npm run seo"
+    "prebuild": "npm run seo",
+    "predev": "npm run seo",
+    "pretest": "npm run seo",
+    "postbuild": "node scripts/verify-seo.mjs"
   },
   "dependencies": {
     "axios": "^1.6.0",
