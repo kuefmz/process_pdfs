@@ -275,7 +275,7 @@
               {
                 "type": "TEMPLATE",
                 "key": "arg1",
-                "value": "^(pdf_files_added|pdf_tool_used|pdf_exported|pdf_error|support_click)$"
+                "value": "^(pdf_uploaded|pdf_downloaded|feature_(merge|split|reorder|rotate|delete|text|signature)|pdf_error|support_click)$"
               }
             ]
           }

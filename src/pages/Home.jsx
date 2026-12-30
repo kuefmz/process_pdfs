@@ -50,7 +50,6 @@ function Home() {
   const handleFiles = async (ev) => {
     const arr = Array.from(ev.target.files || [])
     setError('')
-    let addedFiles = 0, addedPages = 0
     for (const f of arr) {
       try {
         const { PDFDocument } = await loadPDFLib()
@@ -68,16 +67,11 @@ function Home() {
             rotate: 0,
           })),
         ])
-        addedFiles += 1
-        addedPages += pageCount
+        analytics().track('pdf_uploaded', { page_count: countRange(pageCount) })
       } catch (err) {
         setError(`Error loading ${f.name}: ${err.message}`)
         analytics().trackError('import', err)
       }
-    }
-    if (addedFiles) {
-      analytics().track('pdf_files_added', { file_count: countRange(addedFiles), page_count: countRange(addedPages) })
-      if (files.length + addedFiles > 1) analytics().trackTool('merge')
     }
     ev.target.value = ''
   }
@@ -417,11 +411,7 @@ function Home() {
       a.download = fname.endsWith('.pdf') ? fname : `${fname}.pdf`
       a.click()
       setTimeout(() => URL.revokeObjectURL(url), 1000)
-      analytics().track('pdf_exported', {
-        operations: exportOperations(files, pages, overlays),
-        file_count: countRange(new Set(pages.map(p => p.fileId)).size),
-        page_count: countRange(pages.length),
-      })
+      analytics().trackDownload(exportOperations(files, pages, overlays), new Set(pages.map(p => p.fileId)).size, pages.length)
     } catch (err) {
       console.error(err)
       setError(`Export error: ${err.message}`)

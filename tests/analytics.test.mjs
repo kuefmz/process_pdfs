@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createAnalytics, countRange, errorType, exportOperations } from '../src/lib/analytics.js'
+import { readFileSync } from 'node:fs'
+import { createAnalytics, countRange, EVENTS, errorType, exportOperations } from '../src/lib/analytics.js'
 import { CONSENT_KEY, readConsent, saveConsent } from '../src/lib/consent.js'
 import { GTM_ID, GA_MEASUREMENT_ID } from '../site.config.mjs'
 
@@ -21,9 +22,9 @@ const events = win => (win.dataLayer || []).filter(m => m.event && m.event !== '
 test('nothing loads or is recorded before consent, or after declining', () => {
   const win = fakeWindow(), a = createAnalytics(win)
   a.init()
-  assert.equal(a.track('pdf_tool_used', { tool: 'rotate' }), false)
+  assert.equal(a.track('feature_rotate'), false)
   a.setConsent(false)
-  assert.equal(a.track('pdf_tool_used', { tool: 'rotate' }), false)
+  assert.equal(a.track('feature_rotate'), false)
   assert.equal(win.scripts.length, 0)
   assert.equal(win.dataLayer, undefined)
   assert.equal(a.status(), 'denied')
@@ -48,7 +49,7 @@ test('a saved opt-in starts analytics on the next page', () => {
 test('withdrawing consent stops events, disables GA and removes its cookies', () => {
   const win = fakeWindow('_ga=1; theme=x; _ga_K9FSWZ7NVZ=2'), a = createAnalytics(win)
   a.setConsent(true); a.setConsent(false)
-  assert.equal(a.track('pdf_tool_used', { tool: 'rotate' }), false)
+  assert.equal(a.track('feature_rotate'), false)
   assert.equal(win[`ga-disable-${GA_MEASUREMENT_ID}`], true)
   assert.ok(win.cookieWrites.some(c => c.startsWith('_ga=;') && c.includes('domain=.pdfbyme.com')))
   assert.ok(!win.cookieWrites.some(c => c.startsWith('theme')))
@@ -64,22 +65,22 @@ test('consent expires and unreadable values count as undecided', () => {
 test('free text, filenames and unknown events can never be recorded', () => {
   const win = fakeWindow(), a = createAnalytics(win)
   a.setConsent(true)
-  assert.equal(a.track('pdf_tool_used', { tool: 'secret-contract.pdf' }), false)
-  assert.equal(a.track('pdf_exported', { operations: 'merge,secret.pdf', file_count: '1', page_count: '1' }), false)
+  assert.equal(a.track('feature_secret-contract.pdf'), false)
+  assert.equal(a.track('pdf_downloaded', { operations: 'merge,secret.pdf', file_count: '1', page_count: '1' }), false)
   assert.equal(a.track('custom', { a: 1 }), false)
   assert.equal(a.track('toString'), false)
-  a.track('pdf_exported', { operations: 'merge', file_count: '2-5', page_count: '1', filename: 'secret.pdf' })
+  a.track('pdf_downloaded', { operations: 'merge', file_count: '2-5', page_count: '1', filename: 'secret.pdf' })
   a.trackError('import', new Error('Error loading secret.pdf: Input document is encrypted'))
   assert.equal(events(win).length, 2)
   assert.ok(!JSON.stringify(win.dataLayer).includes('secret'))
   assert.equal(events(win)[1].error_type, 'encrypted')
   assert.ok('operations' in events(win)[1] && events(win)[1].operations === undefined, 'earlier values are reset')
 })
-test('each tool is counted once per page view, and disabled sites stay silent', () => {
+test('every use is counted, and disabled sites stay silent', () => {
   const win = fakeWindow(), a = createAnalytics(win)
   a.trackTool('rotate')
   a.setConsent(true); a.trackTool('rotate'); a.trackTool('rotate')
-  assert.equal(events(win).length, 1)
+  assert.deepEqual(events(win).map(e => e.event), ['feature_rotate', 'feature_rotate'])
   const off = fakeWindow(), b = createAnalytics(off, { enabled: false })
   b.init(); b.setConsent(true)
   assert.equal(off.scripts.length, 0)
@@ -96,6 +97,19 @@ test('exported operations reflect the final document', () => {
   const page = (fileId, pageIndex, rotate = 0) => ({ id: `${fileId}-${pageIndex}`, fileId, pageIndex, rotate })
   assert.equal(exportOperations([files[0]], [page('a', 0), page('a', 1)], {}), 'none')
   assert.equal(exportOperations(files, [page('a', 0), page('a', 1), page('b', 0)], {}), 'merge')
-  assert.equal(exportOperations(files, [page('b', 0), page('a', 0, 90)], { 'a-0': [{ type: 'text', text: 'x' }, { type: 'signature' }] }), 'merge,extract,reorder,rotate,text,signature')
-  assert.equal(exportOperations([files[0]], [page('a', 0)], { 'a-1': [{ type: 'signature' }] }), 'extract')
+  assert.equal(exportOperations(files, [page('b', 0), page('a', 0, 90)], { 'a-0': [{ type: 'text', text: 'x' }, { type: 'signature' }] }), 'merge,split,reorder,rotate,text,signature')
+  assert.equal(exportOperations([files[0]], [page('a', 0)], { 'a-1': [{ type: 'signature' }] }), 'split')
+})
+test('each download is one event, and counts a merge or split when the document has one', () => {
+  const win = fakeWindow(), a = createAnalytics(win)
+  a.setConsent(true)
+  a.trackDownload('merge,split,rotate', 2, 3)
+  a.trackDownload('none', 1, 1)
+  assert.deepEqual(events(win).map(e => e.event), ['pdf_downloaded', 'feature_merge', 'feature_split', 'pdf_downloaded'])
+})
+test('the Tag Manager trigger forwards exactly the events the site can send', () => {
+  const container = JSON.parse(readFileSync(new URL('../analytics/gtm-container.json', import.meta.url)))
+  const pattern = new RegExp(container.containerVersion.trigger[0].customEventFilter[0].parameter[1].value)
+  for (const name of Object.keys(EVENTS)) assert.match(name, pattern)
+  assert.doesNotMatch('gtm.js', pattern)
 })

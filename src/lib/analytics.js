@@ -5,15 +5,15 @@
 import { GTM_ID, GA_MEASUREMENT_ID, SUPPORT_URL } from '../../site.config.mjs'
 import { readConsent, saveConsent } from './consent.js'
 
-export const TOOLS = ['merge', 'extract', 'reorder', 'rotate', 'delete', 'text', 'signature']
+export const TOOLS = ['merge', 'split', 'reorder', 'rotate', 'delete', 'text', 'signature']
 const COUNT_RANGES = ['0', '1', '2-5', '6-20', '21-50', '51+']
 const oneOf = values => value => values.includes(value)
 const toolList = value => typeof value === 'string' && value.split(',').every(oneOf([...TOOLS, 'none']))
 
 export const EVENTS = {
-  pdf_files_added: { file_count: oneOf(COUNT_RANGES), page_count: oneOf(COUNT_RANGES) },
-  pdf_tool_used: { tool: oneOf(TOOLS) },
-  pdf_exported: { operations: toolList, file_count: oneOf(COUNT_RANGES), page_count: oneOf(COUNT_RANGES) },
+  pdf_uploaded: { page_count: oneOf(COUNT_RANGES) },
+  ...Object.fromEntries(TOOLS.map(tool => [`feature_${tool}`, {}])),
+  pdf_downloaded: { operations: toolList, file_count: oneOf(COUNT_RANGES), page_count: oneOf(COUNT_RANGES) },
   pdf_error: {
     error_stage: oneOf(['import', 'preview', 'signature', 'export']),
     error_type: oneOf(['encrypted', 'invalid_pdf', 'invalid_image', 'memory', 'unknown']),
@@ -47,7 +47,7 @@ export function exportOperations(files, pages, overlays) {
   const order = new Map(files.map((f, i) => [f.id, i]))
   const imported = files.filter(f => pages.some(p => p.fileId === f.id))
   if (imported.length > 1) used.add('merge')
-  if (pages.length < files.reduce((sum, f) => sum + f.pageCount, 0)) used.add('extract')
+  if (pages.length < files.reduce((sum, f) => sum + f.pageCount, 0)) used.add('split')
   if (pages.some((p, i) => {
     const previous = pages[i - 1]
     if (!previous) return false
@@ -64,7 +64,6 @@ export function exportOperations(files, pages, overlays) {
 export function createAnalytics(win, { enabled = true } = {}) {
   let active = false
   let loaded = false
-  const toolsSeen = new Set()
 
   function gtag() {
     // Google's tag requires the arguments object itself, not an array.
@@ -125,10 +124,13 @@ export function createAnalytics(win, { enabled = true } = {}) {
   return {
     enabled,
     track,
-    // Counts each tool once per page view instead of every click.
-    trackTool(tool) {
-      if (toolsSeen.has(tool)) return
-      if (track('pdf_tool_used', { tool })) toolsSeen.add(tool)
+    // One event per use, so the event count is the number of uses.
+    trackTool: tool => track(`feature_${tool}`),
+    // One download event per PDF. Merging and splitting are counted here because
+    // they are only known once the final document exists.
+    trackDownload(operations, fileCount, pageCount) {
+      track('pdf_downloaded', { operations, file_count: countRange(fileCount), page_count: countRange(pageCount) })
+      for (const tool of ['merge', 'split']) if (operations.split(',').includes(tool)) track(`feature_${tool}`)
     },
     trackError(stage, err) {
       track('pdf_error', { error_stage: stage, error_type: errorType(err) })

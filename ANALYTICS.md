@@ -29,15 +29,24 @@ The GTM and measurement IDs are set in `site.config.mjs`. Google Analytics also 
 
 | Event | When | Parameters |
 | --- | --- | --- |
-| `pdf_files_added` | PDFs opened | `file_count`, `page_count` |
-| `pdf_tool_used` | First use of a tool on a page view | `tool`: merge, reorder, rotate, delete, text, signature |
-| `pdf_exported` | A PDF was created and downloaded | `operations`: comma-separated list of merge, extract, reorder, rotate, text, signature, or none; `file_count`, `page_count` |
+| `pdf_uploaded` | Once per PDF opened in the editor | `page_count` |
+| `pdf_downloaded` | Once per PDF created and downloaded | `operations`: comma-separated list of merge, split, reorder, rotate, text, signature, or none; `file_count`, `page_count` |
+| `feature_merge` | A download combined pages from two or more PDFs | |
+| `feature_split` | A download left out some of the uploaded pages | |
+| `feature_reorder`, `feature_rotate`, `feature_delete` | Each page moved, rotated or deleted | |
+| `feature_text`, `feature_signature` | Each text box or signature placed | |
 | `pdf_error` | Something failed | `error_stage`: import, preview, signature, export; `error_type`: encrypted, invalid_pdf, invalid_image, memory, unknown |
 | `support_click` | A Buy Me a Coffee link was opened | `placement`: header, footer, guide |
 
 Counts are ranges: 0, 1, 2-5, 6-20, 21-50, 51+. `page_view` is sent by the Google tag.
 
 `src/lib/analytics.js` rejects any event or value not on its list. No parameter accepts free text, so document contents, filenames, typed text, signatures and raw error messages cannot be sent. `tests/analytics.test.mjs` checks this. Enhanced measurement is off in GA4 because its automatic file-download event records filenames.
+
+## Reading the numbers
+
+In Google Analytics, open the PDFbyMe property and then Reports > View user engagement and retention > Events. "Event count" is the total for each row: PDFs uploaded, PDFs downloaded, and uses of each feature.
+
+Only visitors who allow analytics are counted, so real totals are higher. "Uploaded" means opened in the editor: files never leave the device.
 
 ## Tag Manager setup
 

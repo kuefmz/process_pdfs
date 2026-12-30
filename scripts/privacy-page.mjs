@@ -36,9 +36,9 @@ export const privacyPage = `<!doctype html>
 <p>Google Analytics then receives:</p>
 <ul>
 <li>the pages you visit, the site that referred you, your browser and device type, and an approximate location</li>
-<li>which tool was used, such as merge or rotate</li>
-<li>rough ranges for how many files and pages were added or exported, such as “2-5”</li>
-<li>that an export succeeded, or the general kind of error, such as “encrypted”</li>
+<li>each PDF you open or download, and each use of a tool, such as merge or rotate, as a count</li>
+<li>rough ranges for how many files and pages a document has, such as “2-5”</li>
+<li>the general kind of error if something fails, such as “encrypted”</li>
 <li>clicks on the Buy Me a Coffee links</li>
 </ul>
 <p>It never receives document contents, filenames, text you type, signature images or full error messages. Advertising features and ad personalisation are off.</p>
