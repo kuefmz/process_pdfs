@@ -1,5 +1,5 @@
 // Static privacy policy. Keep it in step with src/lib/analytics.js.
-import { SITE_URL as base, SITE_NAME as brand, REPO_URL as repo } from '../site.config.mjs'
+import { SITE_URL as base, SITE_NAME as brand } from '../site.config.mjs'
 
 const title = `Privacy policy | ${brand}`
 const description = `How ${brand} handles your data: PDFs stay on your device, and optional Google Analytics runs only if you allow it.`
@@ -23,7 +23,7 @@ export const privacyPage = `<!doctype html>
 <p class="guide-note">Your PDFs, filenames, typed text and signature images stay in your browser. They are never uploaded to us or sent to Google.</p>
 
 <h2>Who is responsible</h2>
-<p>${brand} is run by Jenifer Tabita Ciuciu-Kiss, Switzerland. You can get in touch through <a href="https://www.linkedin.com/in/jenifer-tabita-ciuciu-kiss/" rel="noopener noreferrer">LinkedIn</a> or the <a href="${repo}/issues" rel="noopener noreferrer">project's issue tracker</a>. The issue tracker is public, so please don't post personal details there.</p>
+<p>${brand} is run by Jenifer Tabita Ciuciu-Kiss, Switzerland. For privacy questions or requests, email <a href="mailto:info@websiteli.ch">info@websiteli.ch</a>.</p>
 
 <h2>Your documents</h2>
 <p>The editor opens, changes and saves files inside your browser. There is no processing server and no account. Closing the page discards what you loaded.</p>
